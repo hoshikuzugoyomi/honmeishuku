@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>本命宿の自動計算｜星屑暦</title>
+    <meta name="description" content="生年月日から宿曜占星術の本命宿を自動で計算します。今日のあなたの運勢グループもあわせてご覧いただけます。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f2f7fb;
+        --surface: #ffffff;
+        --surface-soft: #eaf3f9;
+        --ink: #22304a;
+        --ink-soft: #5a6b84;
+        --line: #d5e3ee;
+        --accent: #4a90b8;
+        --accent-deep: #2f6f96;
+        --accent-pale: #dceef8;
+        --navy: #16263f;
+        --navy-2: #1e3557;
+        --moon: #e8cf8f;
+        --gold-ink: #8a6d2f;
+        --danger: #b3452e;
+        --shadow: 0 10px 30px rgba(22, 38, 63, 0.08);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1524;
+          --surface: #142238;
+          --surface-soft: #1a2c47;
+          --ink: #e9eff6;
+          --ink-soft: #a9bccd;
+          --line: #2b405e;
+          --accent: #7fb8d9;
+          --accent-deep: #a8d2ec;
+          --accent-pale: #1d3552;
+          --navy: #0a1220;
+          --navy-2: #14263f;
+          --moon: #ecd28f;
+          --gold-ink: #d9bd7a;
+          --danger: #e08a76;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        line-height: 1.8;
+        font-size: 16px;
+      }
+      h1, h2, h3, .serif {
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+      }
+      a { color: var(--accent-deep); }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Header ---------- */
+      .hero {
+        background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 62%, #2a4a73 100%);
+        color: #eef4fa;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero .stars { position: absolute; inset: 0; pointer-events: none; }
+      .hero-inner { position: relative; padding: 44px 20px 40px; max-width: 680px; margin: 0 auto; }
+      .hero .moon { position: absolute; top: 26px; right: 22px; width: 54px; height: 54px; opacity: 0.95; }
+      .brand { font-size: 13px; letter-spacing: 0.28em; color: #bcd6ec; margin: 0 0 10px; }
+      .hero h1 { font-size: 30px; line-height: 1.4; margin: 0 0 6px; font-weight: 700; letter-spacing: 0.04em; }
+      .hero .sub { font-size: 15px; color: #cfe1f1; margin: 0 0 14px; }
+      .hero .byline { font-size: 13px; color: #9db9d4; margin: 0; }
+      .hero .today-strip {
+        margin-top: 22px;
+        display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.16);
+        border-radius: 999px; padding: 8px 18px;
+        font-size: 13.5px; color: #dbe9f6;
+      }
+      .hero .today-strip strong { font-family: "Noto Serif JP", serif; font-size: 16px; color: #fff; }
+
+      /* ---------- Sections ---------- */
+      main { padding: 34px 0 10px; }
+      .lead { font-size: 15.5px; color: var(--ink-soft); margin: 0 0 26px; }
+      .lead strong { color: var(--ink); }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 26px 22px;
+        margin-bottom: 26px;
+      }
+      .card h2 { font-size: 19px; margin: 0 0 6px; letter-spacing: 0.03em; }
+      .card .hint { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 18px; }
+
+      label.field-label { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-soft); margin-bottom: 8px; }
+      input[type="date"] {
+        width: 100%;
+        font: inherit; font-size: 17px;
+        color: var(--ink);
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        color-scheme: light dark;
+      }
+      input[type="date"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .btn {
+        width: 100%; margin-top: 16px;
+        font: inherit; font-size: 16.5px; font-weight: 700; letter-spacing: 0.05em;
+        color: #fff; background: var(--accent-deep);
+        border: none; border-radius: 12px; padding: 13px 16px; cursor: pointer;
+        min-height: 52px;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #0c1524; background: var(--accent); } }
+      .btn:active { transform: translateY(1px); }
+      .error { display: none; margin: 14px 0 0; font-size: 14px; color: var(--danger); }
+      .error.show { display: block; }
+
+      /* ---------- Result ---------- */
+      #result { display: none; }
+      #result.show { display: block; }
+      .result-head { text-align: center; padding: 8px 0 4px; }
+      .result-kicker { font-size: 12.5px; letter-spacing: 0.3em; color: var(--accent-deep); margin: 0 0 8px; }
+      .result-mansion { font-family: "Noto Serif JP", serif; font-size: 64px; line-height: 1.15; margin: 0; font-weight: 700; }
+      .result-mansion .suku { font-size: 34px; }
+      .result-reading { font-size: 15px; color: var(--ink-soft); margin: 4px 0 14px; letter-spacing: 0.12em; }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+      .badge {
+        font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+        background: var(--accent-pale); color: var(--accent-deep);
+        border-radius: 999px; padding: 5px 14px;
+      }
+      .badge.lunar { background: var(--surface-soft); color: var(--ink-soft); font-weight: 500; }
+      .personality { font-size: 16px; line-height: 1.95; margin: 0; text-align: left; }
+      .divider { border: none; border-top: 1px solid var(--line); margin: 24px 0; }
+
+      .today-box {
+        background: var(--surface-soft);
+        border-radius: 14px;
+        padding: 20px 18px;
+      }
+      .today-box h3 { font-size: 17px; margin: 0 0 4px; }
+      .today-meta { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px; }
+      .group-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .group-name { font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 700; letter-spacing: 0.08em; }
+      .group-label { font-size: 13px; color: var(--gold-ink); font-weight: 700; letter-spacing: 0.06em; }
+      .group-line { font-size: 15px; margin: 10px 0 0; }
+
+      /* ---------- Steps / list ---------- */
+      .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+      .steps li { position: relative; padding: 0 0 16px 44px; font-size: 15px; }
+      .steps li:last-child { padding-bottom: 0; }
+      .steps li::before {
+        counter-increment: step; content: counter(step);
+        position: absolute; left: 0; top: 2px;
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--accent-pale); color: var(--accent-deep);
+        font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 15px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .steps strong { display: block; font-size: 15.5px; }
+      .steps span { color: var(--ink-soft); font-size: 14px; }
+
+      .mansion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 6px; }
+      .mansion-cell {
+        border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
+        font-size: 13px; line-height: 1.55; background: var(--surface);
+      }
+      .mansion-cell .kanji { font-family: "Noto Serif JP", serif; font-size: 17px; font-weight: 700; }
+      .mansion-cell .reading { color: var(--ink-soft); font-size: 11.5px; display: block; }
+      .mansion-cell .cat { color: var(--accent-deep); font-size: 11.5px; font-weight: 700; }
+      .mansion-cell.mine { border-color: var(--accent); background: var(--accent-pale); }
+
+      footer { padding: 30px 0 44px; text-align: center; }
+      .footer-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+      .footer-links a {
+        display: inline-flex; align-items: center; min-height: 44px;
+        padding: 8px 22px; border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface); text-decoration: none; font-weight: 700; font-size: 14.5px;
+      }
+      .footer-note { font-size: 12.5px; color: var(--ink-soft); margin: 0 auto; max-width: 520px; }
+      .footer-brand { font-family: "Noto Serif JP", serif; font-size: 15px; letter-spacing: 0.2em; color: var(--ink-soft); margin: 0 0 14px; }
+
+      @media (min-width: 640px) {
+        .hero h1 { font-size: 34px; }
+        .card { padding: 32px 30px; }
+        .result-mansion { font-size: 76px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <svg class="stars" width="100%" height="100%" aria-hidden="true">
+        <circle cx="8%" cy="22%" r="1.4" fill="#cfe1f1" opacity="0.8"/>
+        <circle cx="18%" cy="64%" r="1" fill="#cfe1f1" opacity="0.5"/>
+        <circle cx="34%" cy="14%" r="1.2" fill="#ffffff" opacity="0.7"/>
+        <circle cx="52%" cy="30%" r="1" fill="#cfe1f1" opacity="0.45"/>
+        <circle cx="66%" cy="10%" r="1.3" fill="#ffffff" opacity="0.6"/>
+        <circle cx="78%" cy="58%" r="1" fill="#cfe1f1" opacity="0.5"/>
+        <circle cx="90%" cy="30%" r="1.2" fill="#ffffff" opacity="0.55"/>
+        <circle cx="44%" cy="78%" r="1" fill="#cfe1f1" opacity="0.4"/>
+        <circle cx="12%" cy="86%" r="1.1" fill="#ffffff" opacity="0.45"/>
+        <circle cx="58%" cy="86%" r="1" fill="#cfe1f1" opacity="0.35"/>
+      </svg>
+      <svg class="moon" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M32.5 4.5a19 19 0 1 0 11 33.6A21.5 21.5 0 0 1 32.5 4.5z" fill="#e8cf8f"/>
+      </svg>
+      <div class="hero-inner">
+        <p class="brand">星屑暦</p>
+        <h1>本命宿の自動計算</h1>
+        <p class="sub">宿曜占星術（27宿）で、あなたの本命宿を調べます</p>
+        <p class="byline">筆者：星屑ラムネ</p>
+        <div class="today-strip">
+          <span id="todayDate">今日</span>
+          <span>今日の宿は <strong id="todayMansion">―</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="lead">
+        宿曜占星術は、月が一夜ごとに泊まる「宿」をもとにした古い占いです。生まれた日の宿が、その人の<strong>本命宿</strong>となり、毎朝の占いの起点になります。西暦の生年月日を入れるだけで、旧暦への変換から本命宿の計算まで自動で行います。一度分かれば、一生変わりません。
+      </p>
+
+      <section class="card" aria-labelledby="calcTitle">
+        <h2 id="calcTitle">生年月日から調べる</h2>
+        <p class="hint">1930年から2030年生まれの方に対応しています。生まれた時刻は使いません。</p>
+        <form id="calcForm" novalidate>
+          <label class="field-label" for="birthdate">生年月日（西暦）</label>
+          <input type="date" id="birthdate" name="birthdate" min="1930-01-01" max="2030-12-31" required />
+          <p class="error" id="formError" role="alert"></p>
+          <button type="submit" class="btn">本命宿を調べる</button>
+        </form>
+      </section>
+
+      <section class="card" id="result" aria-live="polite" aria-labelledby="resultTitle">
+        <div class="result-head">
+          <p class="result-kicker">あなたの本命宿</p>
+          <h2 class="result-mansion" id="resultTitle"><span id="resultKanji">―</span><span class="suku">宿</span></h2>
+          <p class="result-reading" id="resultReading"></p>
+          <div class="badges">
+            <span class="badge" id="resultCategory"></span>
+            <span class="badge lunar" id="resultLunar"></span>
+          </div>
+        </div>
+        <p class="personality" id="resultPersonality"></p>
+        <hr class="divider" />
+        <div class="today-box">
+          <h3>今日のあなた</h3>
+          <p class="today-meta" id="todayMeta"></p>
+          <div class="group-row">
+            <span class="group-name" id="todayGroup"></span>
+            <span class="group-label" id="todayLabel"></span>
+          </div>
+          <p class="group-line" id="todayLine"></p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="howTitle">
+        <h2 id="howTitle">計算のしくみ</h2>
+        <p class="hint">宿曜経に基づく27宿の方式で計算しています。</p>
+        <ol class="steps">
+          <li><strong>生年月日を旧暦に直す</strong><span>西暦の日付を、太陰暦の月日に変換します。うるう月は同じ数字の月として扱います。</span></li>
+          <li><strong>生まれた月の「1日の宿」を起点にする</strong><span>旧暦の月ごとに、1日の宿は決まっています（例：1月は室宿、4月は畢宿）。</span></li>
+          <li><strong>日数ぶん、宿の順序を進める</strong><span>1日の宿から（旧暦の日 − 1）ぶん進めた宿が、本命宿です。</span></li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="listTitle">
+        <h2 id="listTitle">27宿一覧</h2>
+        <p class="hint">宿はこの順に、1日1宿ずつ進んでいきます。計算後は、あなたの本命宿が色づいて表示されます。</p>
+        <div class="mansion-grid" id="mansionGrid"></div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p class="footer-brand">星屑暦</p>
+      <div class="footer-links">
+        <a href="https://x.com/hoshikuzugoyomi" target="_blank" rel="noopener">X（@hoshikuzugoyomi）</a>
+        <a href="https://note.com/hoshikuzugoyomi" target="_blank" rel="noopener">note（星屑暦）</a>
+      </div>
+      <p class="footer-note">※占いはエンターテインメントとしてお楽しみください。本ページの計算は宿曜経に基づく27宿の方式です。</p>
+    </footer>
+
+    <script>
+      "use strict";
+
+      /* ===== 宿曜データ（検証済みデータより） ===== */
+      var ORDER = ["昴","畢","觜","参","井","鬼","柳","星","張","翼","軫","角","亢","氐","房","心","尾","箕","斗","女","虚","危","室","壁","奎","婁","胃"];
+      var READING = {"昴":"ぼうしゅく","畢":"ひつしゅく","觜":"ししゅく","参":"しんしゅく","井":"せいしゅく","鬼":"きしゅく","柳":"りゅうしゅく","星":"せいしゅく","張":"ちょうしゅく","翼":"よくしゅく","軫":"しんしゅく","角":"かくしゅく","亢":"こうしゅく","氐":"ていしゅく","房":"ぼうしゅく","心":"しんしゅく","尾":"びしゅく","箕":"きしゅく","斗":"としゅく","女":"じょしゅく","虚":"きょしゅく","危":"きしゅく","室":"しつしゅく","壁":"へきしゅく","奎":"けいしゅく","婁":"ろうしゅく","胃":"いしゅく"};
+      var CATEGORY = {"昴":"剛柔宿","畢":"安重宿","觜":"和善宿","参":"毒害宿","井":"軽燥宿","鬼":"急速宿","柳":"毒害宿","星":"猛悪宿","張":"猛悪宿","翼":"安重宿","軫":"急速宿","角":"和善宿","亢":"軽燥宿","氐":"剛柔宿","房":"和善宿","心":"毒害宿","尾":"毒害宿","箕":"猛悪宿","斗":"安重宿","女":"軽燥宿","虚":"軽燥宿","危":"軽燥宿","室":"猛悪宿","壁":"安重宿","奎":"和善宿","婁":"急速宿","胃":"急速宿"};
+      var PERSONALITY = {
+        "昴":"言葉と身だしなみに品がある、学び好きの人。話し上手で場を和ませますが、少し物惜しみな一面も",
+        "畢":"口数は少ないのに存在感は大きい、どっしり構えた福の人。施し好きで、頼られると静かに力を発揮します",
+        "觜":"礼儀正しく評判の良い、きちんと者の鑑。決まりを守る慎み深さが、周りの信頼を集めます",
+        "参":"情熱と気迫で押し切る、ひるまない人。強情さは一本気の裏返しで、ここ一番に強いタイプです",
+        "井":"素直でさっぱりした、公の仕事に向く人。評判を大切にする分、金運の波は自分で整えていくタイプです",
+        "鬼":"物知りで交友が広く、気づけば場の取りまとめ役。端正で素直な人柄が人を集めます",
+        "柳":"プライドが高く、一度決めたら譲らない人。信心深く、恋愛にも全力でのめり込む情の濃さがあります",
+        "星":"目立つことを恐れない、名の知られる星の下。勝負ごとになると目の色が変わる熱さがあります",
+        "張":"話す言葉が人の心にすっと届く、とても好かれる人。家族に恵まれ、家庭が力の源になります",
+        "翼":"穏やかな言葉と音楽を愛する、外出好きの人。移動するほど運が開ける、風のような軽やかさがあります",
+        "軫":"各地を巡って仕事も財もつかむ行動派。丈夫で病気知らずですが、やきもち焼きな一面もあります",
+        "角":"空気を読む力と手先の器用さで、物事をうまく回していく人。人の気持ちに沿うのが自然にできるので、「あの人がいると場が円くなる」と言われがちです",
+        "亢":"弁が立ち、気力にあふれるリーダータイプ。清潔感と決断力で、自然と先頭に立ちます",
+        "氐":"物分かりの良い賢さで、目上から可愛がられる人。柔らかさの中に芯のある、福相の持ち主です",
+        "房":"威厳と徳を備えた、家を栄えさせる大黒柱タイプ。子と金に恵まれる福運の持ち主です",
+        "心":"仲間に愛され敬われる、正義感の人。悪をくじく強さがあり、目上からも厚く遇されます",
+        "尾":"コツコツ蓄える力のある、芯の強い人。外から財と助けが集まり、花や薬草を愛する感性もあります",
+        "箕":"旅と商売で利益をつかむ、苦労に強い商売人タイプ。お酒と華やかなものに目がない一面も",
+        "斗":"多才で金運に恵まれ、立派な人と交わる福の人。自然と祈りを愛する静かな品格があります",
+        "女":"気力に満ち、決まりを守るきちんと者。施し好きで、家の名を高めるような生き方をします",
+        "虚":"食と蓄えに恵まれる、豊かさの星。目上に可愛がられ、大きな苦労とは縁が薄いと言われます",
+        "危":"度胸と処理能力でピンチを切り抜ける人。苦労に強く、薬や体にまつわる知識に明るいタイプです",
+        "室":"大胆不敵、夜道も怖がらない行動派。気性の激しさは、思いやりを添えたときに一番の武器になります",
+        "壁":"慎重で家族思い、目上に引き立てられる人。敬神と施しの心が、静かな福を呼びます",
+        "奎":"先祖の財産や受け継ぐものに縁のある人。やりくり上手で施し好きですが、熱しやすく冷めやすい面も",
+        "婁":"多才で和を保つのが上手な、真面目な実務家。医術や体にまつわることに通じる人も多い宿です",
+        "胃":"人を従わせる迫力のある、度胸の人。子に恵まれますが、強さゆえに敵を作りやすい面もあります"
+      };
+      var MONTH_FIRST = {1:"室",2:"奎",3:"胃",4:"畢",5:"参",6:"鬼",7:"張",8:"角",9:"氐",10:"心",11:"斗",12:"虚"};
+      var POSITION_LABEL = {1:"命",2:"栄",3:"衰",4:"安",5:"危",6:"成",7:"壊",8:"友",9:"親",10:"業",11:"栄",12:"衰",13:"安",14:"危",15:"成",16:"壊",17:"友",18:"親",19:"胎",20:"栄",21:"衰",22:"安",23:"危",24:"成",25:"壊",26:"友",27:"親"};
+      var LABEL_GROUP = {"栄":"栄親","親":"栄親","友":"友衰","衰":"友衰","安":"安壊","壊":"安壊","危":"危成","成":"危成","命":"命","業":"業胎","胎":"業胎"};
+      var GROUP_LINE = {
+        "栄親":"周囲の温かさに恵まれやすい日です。人からの声かけや助けを素直に受け取ることで、物事が穏やかに進みそうです。",
+        "友衰":"人との関わりが鍵になる日です。近しい人の言葉に耳を傾けつつ、自分のペースも大切にしてお過ごしください。",
+        "安壊":"落ち着きと変化が同居する日です。心地よい場所を整えながら、不要になったものは静かに手放すとよさそうです。",
+        "危成":"慎重さが実を結びやすい日です。一歩ずつ確かめながら進めることが、今日の小さな達成につながります。",
+        "命":"ご自身の本命宿と今日の宿が重なる日です。自分のリズムを大切に、静かに整える時間を持ってみてください。",
+        "業胎":"内側を見つめるのに向いた日です。これまでの経験が静かに力になります。急がず、心の声に耳を澄ましてみてください。"
+      };
+
+      /* ===== 旧暦テーブル（1929〜2031、検証済み） ===== */
+      var LUNAR_TABLE = {"1929":{"cny":"1929-02-10","leap":0,"months":[29,30,29,29,30,29,29,30,29,30,30,30]},"1930":{"cny":"1930-01-30","leap":6,"months":[29,30,30,29,29,30,29,29,30,29,30,30,29]},"1931":{"cny":"1931-02-17","leap":0,"months":[30,30,29,30,29,30,29,29,30,29,30,29]},"1932":{"cny":"1932-02-06","leap":0,"months":[30,30,30,29,30,29,30,29,29,30,29,30]},"1933":{"cny":"1933-01-26","leap":5,"months":[29,30,30,29,30,30,29,30,29,30,29,29,30]},"1934":{"cny":"1934-02-14","leap":0,"months":[29,30,29,30,30,29,30,29,30,30,29,30]},"1935":{"cny":"1935-02-04","leap":0,"months":[29,29,30,29,30,29,30,30,29,30,30,29]},"1936":{"cny":"1936-01-24","leap":3,"months":[30,29,29,30,29,29,30,30,29,30,30,30,29]},"1937":{"cny":"1937-02-11","leap":0,"months":[30,29,29,30,29,29,30,29,30,30,30,29]},"1938":{"cny":"1938-01-31","leap":7,"months":[30,30,29,29,30,29,29,30,29,30,30,29,30]},"1939":{"cny":"1939-02-19","leap":0,"months":[30,30,29,29,30,29,29,30,29,30,29,30]},"1940":{"cny":"1940-02-08","leap":0,"months":[30,30,29,30,29,30,29,29,30,29,30,29]},"1941":{"cny":"1941-01-27","leap":6,"months":[30,30,29,30,30,29,30,29,29,30,29,30,29]},"1942":{"cny":"1942-02-15","leap":0,"months":[30,29,30,30,29,30,29,30,29,30,29,30]},"1943":{"cny":"1943-02-05","leap":0,"months":[29,30,29,30,29,30,30,29,30,29,30,29]},"1944":{"cny":"1944-01-25","leap":4,"months":[30,29,30,29,30,29,30,29,30,30,29,30,30]},"1945":{"cny":"1945-02-13","leap":0,"months":[29,29,30,29,29,30,29,30,30,30,29,30]},"1946":{"cny":"1946-02-02","leap":0,"months":[30,29,29,30,29,29,30,29,30,30,29,30]},"1947":{"cny":"1947-01-22","leap":2,"months":[30,30,29,29,30,29,29,30,29,30,29,30,30]},"1948":{"cny":"1948-02-10","leap":0,"months":[30,29,30,29,30,29,29,30,29,30,29,30]},"1949":{"cny":"1949-01-29","leap":7,"months":[30,29,30,30,29,30,29,29,30,29,30,29,30]},"1950":{"cny":"1950-02-17","leap":0,"months":[29,30,30,29,30,30,29,29,30,29,30,29]},"1951":{"cny":"1951-02-06","leap":0,"months":[30,29,30,30,29,30,29,30,29,30,29,30]},"1952":{"cny":"1952-01-27","leap":5,"months":[29,30,29,30,29,30,29,30,30,29,30,29,30]},"1953":{"cny":"1953-02-14","leap":0,"months":[29,30,29,29,30,30,29,30,30,29,30,29]},"1954":{"cny":"1954-02-03","leap":0,"months":[30,29,30,29,29,30,29,30,30,29,30,30]},"1955":{"cny":"1955-01-24","leap":3,"months":[29,30,29,30,29,29,30,29,30,29,30,30,30]},"1956":{"cny":"1956-02-12","leap":0,"months":[29,30,29,30,29,29,30,29,30,29,30,30]},"1957":{"cny":"1957-01-31","leap":8,"months":[30,29,30,29,30,29,29,30,29,30,29,30,29]},"1958":{"cny":"1958-02-18","leap":0,"months":[30,30,30,29,30,29,29,30,29,30,29,30]},"1959":{"cny":"1959-02-08","leap":0,"months":[29,30,30,29,30,29,30,29,30,29,30,29]},"1960":{"cny":"1960-01-28","leap":6,"months":[30,29,30,29,30,30,29,30,29,30,29,30,29]},"1961":{"cny":"1961-02-15","leap":0,"months":[30,29,30,29,30,29,30,30,29,30,29,30]},"1962":{"cny":"1962-02-05","leap":0,"months":[29,30,29,29,30,29,30,30,29,30,30,29]},"1963":{"cny":"1963-01-25","leap":4,"months":[30,29,30,29,29,30,29,30,29,30,30,30,29]},"1964":{"cny":"1964-02-13","leap":0,"months":[30,29,30,29,29,30,29,30,29,30,30,30]},"1965":{"cny":"1965-02-02","leap":0,"months":[29,30,29,30,29,29,30,29,29,30,30,29]},"1966":{"cny":"1966-01-21","leap":3,"months":[30,30,30,29,30,29,29,30,29,29,30,30,29]},"1967":{"cny":"1967-02-09","leap":0,"months":[30,30,29,30,30,29,29,30,29,30,29,30]},"1968":{"cny":"1968-01-30","leap":7,"months":[29,30,29,30,30,29,30,29,30,29,30,29,30]},"1969":{"cny":"1969-02-17","leap":0,"months":[29,30,29,30,29,30,30,29,30,29,30,29]},"1970":{"cny":"1970-02-06","leap":0,"months":[30,29,29,30,29,30,30,29,30,30,29,30]},"1971":{"cny":"1971-01-27","leap":5,"months":[29,30,29,29,30,29,30,29,30,30,30,29,30]},"1972":{"cny":"1972-02-15","leap":0,"months":[29,30,29,29,30,29,30,29,30,30,29,30]},"1973":{"cny":"1973-02-03","leap":0,"months":[30,29,30,29,29,30,29,29,30,30,29,30]},"1974":{"cny":"1974-01-23","leap":4,"months":[30,30,29,30,29,29,30,29,29,30,30,29,30]},"1975":{"cny":"1975-02-11","leap":0,"months":[30,30,29,30,29,29,30,29,29,30,29,30]},"1976":{"cny":"1976-01-31","leap":8,"months":[30,30,29,30,29,30,29,30,29,29,30,29,30]},"1977":{"cny":"1977-02-18","leap":0,"months":[30,29,30,30,29,30,29,30,29,30,29,29]},"1978":{"cny":"1978-02-07","leap":0,"months":[30,29,30,30,29,30,30,29,30,29,30,29]},"1979":{"cny":"1979-01-28","leap":6,"months":[30,29,29,30,29,30,30,29,30,30,29,30,29]},"1980":{"cny":"1980-02-16","leap":0,"months":[30,29,29,30,29,30,29,30,30,29,30,30]},"1981":{"cny":"1981-02-05","leap":0,"months":[29,30,29,29,30,29,29,30,30,29,30,30]},"1982":{"cny":"1982-01-25","leap":4,"months":[30,29,30,29,29,30,29,29,30,29,30,30,30]},"1983":{"cny":"1983-02-13","leap":0,"months":[30,29,30,29,29,30,29,29,30,29,30,30]},"1984":{"cny":"1984-02-02","leap":10,"months":[30,29,30,30,29,29,30,29,29,30,29,30,30]},"1985":{"cny":"1985-02-20","leap":0,"months":[29,30,30,29,30,29,30,29,29,30,29,30]},"1986":{"cny":"1986-02-09","leap":0,"months":[29,30,30,29,30,30,29,30,29,30,29,29]},"1987":{"cny":"1987-01-29","leap":6,"months":[30,29,30,29,30,30,29,30,30,29,30,29,29]},"1988":{"cny":"1988-02-17","leap":0,"months":[30,29,30,29,30,29,30,30,29,30,30,29]},"1989":{"cny":"1989-02-06","leap":0,"months":[30,29,29,30,29,30,29,30,29,30,30,30]},"1990":{"cny":"1990-01-27","leap":5,"months":[29,30,29,29,30,29,29,30,29,30,30,30,30]},"1991":{"cny":"1991-02-15","leap":0,"months":[29,30,29,29,30,29,29,30,29,30,30,30]},"1992":{"cny":"1992-02-04","leap":0,"months":[29,30,30,29,29,30,29,29,30,29,30,30]},"1993":{"cny":"1993-01-23","leap":3,"months":[29,30,30,29,30,29,30,29,29,30,29,30,29]},"1994":{"cny":"1994-02-10","leap":0,"months":[30,30,30,29,30,29,30,29,29,30,29,30]},"1995":{"cny":"1995-01-31","leap":8,"months":[29,30,30,29,30,29,30,30,29,29,30,29,30]},"1996":{"cny":"1996-02-19","leap":0,"months":[29,30,29,30,30,29,30,29,30,30,29,29]},"1997":{"cny":"1997-02-07","leap":0,"months":[30,29,30,29,30,29,30,30,29,30,30,29]},"1998":{"cny":"1998-01-28","leap":5,"months":[30,29,29,30,29,29,30,30,29,30,30,29,30]},"1999":{"cny":"1999-02-16","leap":0,"months":[30,29,29,30,29,29,30,29,30,30,30,29]},"2000":{"cny":"2000-02-05","leap":0,"months":[30,30,29,29,30,29,29,30,29,30,30,29]},"2001":{"cny":"2001-01-24","leap":4,"months":[30,30,29,30,29,30,29,29,30,29,30,29,30]},"2002":{"cny":"2002-02-12","leap":0,"months":[30,30,29,30,29,30,29,29,30,29,30,29]},"2003":{"cny":"2003-02-01","leap":0,"months":[30,30,29,30,30,29,30,29,29,30,29,30]},"2004":{"cny":"2004-01-22","leap":2,"months":[29,30,29,30,30,29,30,29,30,29,30,29,30]},"2005":{"cny":"2005-02-09","leap":0,"months":[29,30,29,30,29,30,30,29,30,29,30,29]},"2006":{"cny":"2006-01-29","leap":7,"months":[30,29,30,29,30,29,30,29,30,30,29,30,30]},"2007":{"cny":"2007-02-18","leap":0,"months":[29,29,30,29,29,30,29,30,30,30,29,30]},"2008":{"cny":"2008-02-07","leap":0,"months":[30,29,29,30,29,29,30,29,30,30,29,30]},"2009":{"cny":"2009-01-26","leap":5,"months":[30,30,29,29,30,29,29,30,29,30,29,30,30]},"2010":{"cny":"2010-02-14","leap":0,"months":[30,29,30,29,30,29,29,30,29,30,29,30]},"2011":{"cny":"2011-02-03","leap":0,"months":[30,29,30,30,29,30,29,29,30,29,30,29]},"2012":{"cny":"2012-01-23","leap":4,"months":[30,29,30,30,29,30,29,30,29,30,29,30,29]},"2013":{"cny":"2013-02-10","leap":0,"months":[30,29,30,29,30,30,29,30,29,30,29,30]},"2014":{"cny":"2014-01-31","leap":9,"months":[29,30,29,30,29,30,29,30,30,29,30,29,30]},"2015":{"cny":"2015-02-19","leap":0,"months":[29,30,29,29,30,29,30,30,30,29,30,29]},"2016":{"cny":"2016-02-08","leap":0,"months":[30,29,30,29,29,30,29,30,30,29,30,30]},"2017":{"cny":"2017-01-28","leap":6,"months":[29,30,29,30,29,29,30,29,30,29,30,30,30]},"2018":{"cny":"2018-02-16","leap":0,"months":[29,30,29,30,29,29,30,29,30,29,30,30]},"2019":{"cny":"2019-02-05","leap":0,"months":[30,29,30,29,30,29,29,30,29,29,30,30]},"2020":{"cny":"2020-01-25","leap":4,"months":[29,30,30,30,29,30,29,29,30,29,30,29,30]},"2021":{"cny":"2021-02-12","leap":0,"months":[29,30,30,29,30,29,30,29,30,29,30,29]},"2022":{"cny":"2022-02-01","leap":0,"months":[30,29,30,29,30,30,29,30,29,30,29,30]},"2023":{"cny":"2023-01-22","leap":2,"months":[29,30,29,29,30,30,29,30,30,29,30,29,30]},"2024":{"cny":"2024-02-10","leap":0,"months":[29,30,29,29,30,29,30,30,29,30,30,29]},"2025":{"cny":"2025-01-29","leap":6,"months":[30,29,30,29,29,30,29,30,29,30,30,30,29]},"2026":{"cny":"2026-02-17","leap":0,"months":[30,29,30,29,29,30,29,29,30,30,30,29]},"2027":{"cny":"2027-02-06","leap":0,"months":[30,30,29,30,29,29,30,29,29,30,30,29]},"2028":{"cny":"2028-01-26","leap":5,"months":[30,30,30,29,30,29,29,30,29,29,30,30,29]},"2029":{"cny":"2029-02-13","leap":0,"months":[30,30,29,30,29,30,29,30,29,29,30,30]},"2030":{"cny":"2030-02-03","leap":0,"months":[29,30,29,30,30,29,30,29,30,29,30,29]},"2031":{"cny":"2031-01-23","leap":3,"months":[29,30,30,29,30,29,30,30,29,30,29,30,29]}};
+
+      var DAY_MS = 86400000;
+      function utcMs(y, m, d) { return Date.UTC(y, m - 1, d); }
+      function parseCny(s) { var p = s.split("-"); return utcMs(+p[0], +p[1], +p[2]); }
+
+      /* 西暦日付 -> {lunarYear, month, day, isLeap} 。範囲外は null */
+      function solarToLunar(y, m, d) {
+        var t = utcMs(y, m, d);
+        var entry = LUNAR_TABLE[String(y)];
+        if (!entry) return null;
+        var lunarYear;
+        if (t >= parseCny(entry.cny)) {
+          lunarYear = y;
+        } else {
+          lunarYear = y - 1;
+        }
+        var le = LUNAR_TABLE[String(lunarYear)];
+        if (!le) return null;
+        var offset = Math.round((t - parseCny(le.cny)) / DAY_MS);
+        if (offset < 0) return null;
+        var leap = le.leap;
+        for (var i = 0; i < le.months.length; i++) {
+          if (offset < le.months[i]) {
+            var month, isLeap = false;
+            if (leap === 0) { month = i + 1; }
+            else if (i < leap) { month = i + 1; }
+            else if (i === leap) { month = leap; isLeap = true; }
+            else { month = i; }
+            return { lunarYear: lunarYear, month: month, day: offset + 1, isLeap: isLeap };
+          }
+          offset -= le.months[i];
+        }
+        return null;
+      }
+
+      function mansionForLunar(month, day) {
+        var start = ORDER.indexOf(MONTH_FIRST[month]);
+        return ORDER[(start + day - 1) % 27];
+      }
+      function mansionForDate(y, m, d) {
+        var l = solarToLunar(y, m, d);
+        if (!l) return null;
+        return { lunar: l, mansion: mansionForLunar(l.month, l.day) };
+      }
+      function relation(honmei, target) {
+        var pos = ((ORDER.indexOf(target) - ORDER.indexOf(honmei)) % 27 + 27) % 27 + 1;
+        var label = POSITION_LABEL[pos];
+        return { pos: pos, label: label, group: LABEL_GROUP[label] };
+      }
+
+      /* ===== 27宿一覧を描画 ===== */
+      var grid = document.getElementById("mansionGrid");
+      ORDER.forEach(function (k) {
+        var cell = document.createElement("div");
+        cell.className = "mansion-cell";
+        cell.setAttribute("data-mansion", k);
+        cell.innerHTML = '<span class="kanji">' + k + '宿</span><span class="reading">' + READING[k] + '</span><span class="cat">' + CATEGORY[k] + '</span>';
+        grid.appendChild(cell);
+      });
+
+      /* ===== 今日の宿（ヘッダー） ===== */
+      var now = new Date();
+      var ty = now.getFullYear(), tm = now.getMonth() + 1, td = now.getDate();
+      var todayInfo = mansionForDate(ty, tm, td);
+      var WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+      document.getElementById("todayDate").textContent = ty + "年" + tm + "月" + td + "日（" + WEEK[now.getDay()] + "）";
+      if (todayInfo) {
+        document.getElementById("todayMansion").textContent = todayInfo.mansion + "宿（" + READING[todayInfo.mansion] + "）";
+      }
+
+      /* ===== 計算フォーム ===== */
+      var form = document.getElementById("calcForm");
+      var input = document.getElementById("birthdate");
+      var errorEl = document.getElementById("formError");
+      var resultEl = document.getElementById("result");
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.add("show");
+        resultEl.classList.remove("show");
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        errorEl.classList.remove("show");
+        var v = input.value;
+        if (!v) { showError("生年月日を選んでください。"); return; }
+        var p = v.split("-");
+        var by = +p[0], bm = +p[1], bd = +p[2];
+        if (!(by >= 1930 && by <= 2030)) {
+          showError("対応しているのは1930年から2030年生まれの方です。");
+          return;
+        }
+        var birth = mansionForDate(by, bm, bd);
+        if (!birth) {
+          showError("この日付は計算できませんでした。日付をご確認ください。");
+          return;
+        }
+        var honmei = birth.mansion;
+        var lunar = birth.lunar;
+
+        document.getElementById("resultKanji").textContent = honmei;
+        document.getElementById("resultReading").textContent = READING[honmei];
+        document.getElementById("resultCategory").textContent = "七分類：" + CATEGORY[honmei];
+        document.getElementById("resultLunar").textContent =
+          "旧暦" + (lunar.isLeap ? "閏" : "") + lunar.month + "月" + lunar.day + "日生まれ";
+        document.getElementById("resultPersonality").textContent = PERSONALITY[honmei];
+
+        /* 一覧のハイライト */
+        var cells = grid.querySelectorAll(".mansion-cell");
+        for (var i = 0; i < cells.length; i++) {
+          cells[i].classList.toggle("mine", cells[i].getAttribute("data-mansion") === honmei);
+        }
+
+        /* 今日のあなた */
+        if (todayInfo) {
+          var rel = relation(honmei, todayInfo.mansion);
+          document.getElementById("todayMeta").textContent =
+            "今日（" + tm + "月" + td + "日）の宿は " + todayInfo.mansion + "宿。本命宿「" + honmei + "宿」から数えて " + rel.pos + " 番目にあたります。";
+          document.getElementById("todayGroup").textContent = rel.group;
+          document.getElementById("todayLabel").textContent = "「" + rel.label + "」の関係";
+          document.getElementById("todayLine").textContent = GROUP_LINE[rel.group];
+        }
+
+        resultEl.classList.add("show");
+        resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    </script>
+  </body>
+</html>
