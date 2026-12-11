@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>本命宿の自動計算｜星屑暦</title>
-    <meta name="description" content="生年月日から宿曜占星術の本命宿を自動で計算します。今日のあなたの運勢グループもあわせてご覧いただけます。" />
+    <title>本命宿の自動計算・相性診断｜星屑暦</title>
+    <meta name="description" content="生年月日から宿曜占星術の本命宿を自動で計算します。二人の相性診断（栄親・友衰・安壊・危成・業胎）もあわせてご覧いただけます。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -208,6 +208,52 @@
         .card { padding: 32px 30px; }
         .result-mansion { font-size: 76px; }
       }
+
+      /* ---------- Tabs ---------- */
+      .tabs {
+        display: flex; gap: 6px; padding: 6px;
+        background: var(--surface-soft); border: 1px solid var(--line);
+        border-radius: 999px; margin: 0 0 28px;
+      }
+      .tab-btn {
+        flex: 1; font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.04em;
+        border: none; border-radius: 999px; padding: 11px 8px; cursor: pointer;
+        background: transparent; color: var(--ink-soft); min-height: 48px;
+      }
+      .tab-btn[aria-selected="true"] {
+        background: var(--surface); color: var(--accent-deep);
+        box-shadow: 0 2px 10px rgba(22, 38, 63, 0.10);
+      }
+      .tab-panel[hidden] { display: none; }
+
+      /* ---------- 相性診断 ---------- */
+      .field { margin-bottom: 16px; }
+      .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+      @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
+      .person {
+        background: var(--surface-soft); border: 1px solid var(--line);
+        border-radius: 14px; padding: 18px 16px; text-align: center;
+      }
+      .person .who { font-size: 12.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink-soft); margin: 0 0 6px; }
+      .person .mansion { font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 700; margin: 0; line-height: 1.3; }
+      .person .reading { font-size: 13px; color: var(--ink-soft); margin: 2px 0 10px; }
+      .person .one-liner { font-size: 13.5px; text-align: left; margin: 0; }
+      .rel-block { border-top: 1px dashed var(--line); padding: 18px 2px 4px; }
+      .rel-block h3 { font-size: 17px; margin: 0 0 4px; }
+      .rel-block h3 .rel-name { color: var(--accent-deep); }
+      .rel-block p { margin: 0 0 12px; font-size: 15px; }
+      .summary-box { background: var(--accent-pale); border-radius: 14px; padding: 18px 18px 8px; margin: 16px 0 4px; }
+      .summary-box h3 { font-size: 17px; margin: 0 0 6px; }
+      .summary-box p { margin: 0 0 12px; font-size: 15px; }
+      .share-btn {
+        display: block; text-align: center; text-decoration: none;
+        margin-top: 18px; font-weight: 700; font-size: 15.5px;
+        color: #fff; background: var(--navy-2);
+        border-radius: 12px; padding: 13px 16px;
+      }
+      @media (prefers-color-scheme: dark) { .share-btn { background: var(--accent); color: #0c1524; } }
+      #aishouResult { display: none; }
+      #aishouResult.show { display: block; }
     </style>
   </head>
   <body>
@@ -240,6 +286,12 @@
     </header>
 
     <main class="wrap">
+      <div class="tabs" role="tablist" aria-label="計算メニュー">
+        <button class="tab-btn" role="tab" id="tab-honmei" aria-selected="true" aria-controls="panel-honmei">本命宿を調べる</button>
+        <button class="tab-btn" role="tab" id="tab-aishou" aria-selected="false" aria-controls="panel-aishou">相性診断</button>
+      </div>
+
+      <div class="tab-panel" id="panel-honmei" role="tabpanel" aria-labelledby="tab-honmei">
       <p class="lead">
         宿曜占星術は、月が一夜ごとに泊まる「宿」をもとにした古い占いです。生まれた日の宿が、その人の<strong>本命宿</strong>となり、毎朝の占いの起点になります。西暦の生年月日を入れるだけで、旧暦への変換から本命宿の計算まで自動で行います。一度分かれば、一生変わりません。
       </p>
@@ -293,6 +345,58 @@
         <p class="hint">宿はこの順に、1日1宿ずつ進んでいきます。計算後は、あなたの本命宿が色づいて表示されます。</p>
         <div class="mansion-grid" id="mansionGrid"></div>
       </section>
+      </div>
+
+      <div class="tab-panel" id="panel-aishou" role="tabpanel" aria-labelledby="tab-aishou" hidden>
+      <p class="lead">二人の生年月日から、それぞれの<strong>本命宿</strong>を計算して関係を読み解きます。宿曜占星術の相性は「あなたから見たお相手」と「お相手から見たあなた」で姿が変わるのが特徴です。恋人、友達、家族、気になるあの人と、ぜひ試してみてください。</p>
+
+      <section class="card" aria-labelledby="aishouTitle">
+        <h2 id="aishouTitle">二人の相性を見る</h2>
+        <p class="hint">1930年から2030年生まれの方に対応しています。</p>
+        <form id="aishouForm" novalidate>
+          <div class="field">
+            <label class="field-label" for="birthA">あなたの生年月日（西暦）</label>
+            <input type="date" id="birthA" min="1930-01-01" max="2030-12-31" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="birthB">お相手の生年月日（西暦）</label>
+            <input type="date" id="birthB" min="1930-01-01" max="2030-12-31" required />
+          </div>
+          <p class="error" id="aishouError" role="alert"></p>
+          <button type="submit" class="btn">相性を見る</button>
+        </form>
+      </section>
+
+      <section class="card" id="aishouResult" aria-live="polite">
+        <div class="pair">
+          <div class="person">
+            <p class="who">あ な た</p>
+            <p class="mansion" id="mansionA"></p>
+            <p class="reading" id="readingA"></p>
+            <p class="one-liner" id="personalityA"></p>
+          </div>
+          <div class="person">
+            <p class="who">お 相 手</p>
+            <p class="mansion" id="mansionB"></p>
+            <p class="reading" id="readingB"></p>
+            <p class="one-liner" id="personalityB"></p>
+          </div>
+        </div>
+        <div class="rel-block">
+          <h3>あなたから見たお相手：<span class="rel-name" id="relABName"></span></h3>
+          <p id="relABText"></p>
+        </div>
+        <div class="rel-block">
+          <h3>お相手から見たあなた：<span class="rel-name" id="relBAName"></span></h3>
+          <p id="relBAText"></p>
+        </div>
+        <div class="summary-box">
+          <h3 id="summaryTitle"></h3>
+          <p id="summaryText"></p>
+        </div>
+        <a class="share-btn" id="shareBtn" href="#" target="_blank" rel="noopener">結果をXでシェアする</a>
+      </section>
+      </div>
     </main>
 
     <footer class="wrap">
@@ -312,7 +416,7 @@
       var READING = {"昴":"ぼうしゅく","畢":"ひつしゅく","觜":"ししゅく","参":"しんしゅく","井":"せいしゅく","鬼":"きしゅく","柳":"りゅうしゅく","星":"せいしゅく","張":"ちょうしゅく","翼":"よくしゅく","軫":"しんしゅく","角":"かくしゅく","亢":"こうしゅく","氐":"ていしゅく","房":"ぼうしゅく","心":"しんしゅく","尾":"びしゅく","箕":"きしゅく","斗":"としゅく","女":"じょしゅく","虚":"きょしゅく","危":"きしゅく","室":"しつしゅく","壁":"へきしゅく","奎":"けいしゅく","婁":"ろうしゅく","胃":"いしゅく"};
       var CATEGORY = {"昴":"剛柔宿","畢":"安重宿","觜":"和善宿","参":"毒害宿","井":"軽燥宿","鬼":"急速宿","柳":"毒害宿","星":"猛悪宿","張":"猛悪宿","翼":"安重宿","軫":"急速宿","角":"和善宿","亢":"軽燥宿","氐":"剛柔宿","房":"和善宿","心":"毒害宿","尾":"毒害宿","箕":"猛悪宿","斗":"安重宿","女":"軽燥宿","虚":"軽燥宿","危":"軽燥宿","室":"猛悪宿","壁":"安重宿","奎":"和善宿","婁":"急速宿","胃":"急速宿"};
       var PERSONALITY = {
-        "昴":"言葉と身だしなみに品がある、学び好きの人。話し上手で場を和ませますが、少し物惜しみな一面も",
+        "昴":"言葉と身だしなみに品がある、学び好きの人。話し上手で場を和ませますが、人からの見え方を少し気にしすぎる一面も",
         "畢":"口数は少ないのに存在感は大きい、どっしり構えた福の人。施し好きで、頼られると静かに力を発揮します",
         "觜":"礼儀正しく評判の良い、きちんと者の鑑。決まりを守る慎み深さが、周りの信頼を集めます",
         "参":"情熱と気迫で押し切る、ひるまない人。強情さは一本気の裏返しで、ここ一番に強いタイプです",
@@ -350,6 +454,28 @@
         "危成":"慎重さが実を結びやすい日です。一歩ずつ確かめながら進めることが、今日の小さな達成につながります。",
         "命":"ご自身の本命宿と今日の宿が重なる日です。自分のリズムを大切に、静かに整える時間を持ってみてください。",
         "業胎":"内側を見つめるのに向いた日です。これまでの経験が静かに力になります。急がず、心の声に耳を澄ましてみてください。"
+      };
+
+      var RELATION_TEXT = {
+        "命": "同じ宿同士、鏡のような関係です。考え方や感じ方のリズムが近く、言葉にしなくても通じ合う場面が多いでしょう。似ているからこそ、相手の弱いところも自分のことのように分かります。お互いのペースを尊重し合えると、長く穏やかに続くご縁になります。",
+        "栄": "お相手は、あなたの運を広げてくれる存在です。一緒にいると物事が進みやすく、あなたの良さが周りに伝わりやすくなります。遠慮せずに力を借りること、そして感謝を言葉にすることが、この関係をさらに育てます。",
+        "親": "お相手は、家族のようにほっとできる存在です。気を張らなくても一緒にいられて、本音を話しやすい相手でしょう。甘えすぎず、相手の休息の時間も大切にすると、信頼がより深まります。",
+        "友": "お相手は、あなたが自然と支えたくなる友のような存在です。一緒に過ごす時間が楽しく、相手の喜びが自分の喜びにもなります。支える側に回りすぎて疲れないよう、自分の楽しみも同じくらい大切にしてください。",
+        "衰": "お相手は、あなたがつい頼りたくなる存在です。助けてもらう場面が多く、安心感のある関係でしょう。ただ、頼りきりになるとバランスが崩れやすいので、できることは自分で、小さな感謝はこまめに伝えるのが長続きの秘訣です。",
+        "安": "お相手は、あなたに安らぎをくれる存在です。一緒にいると心が落ち着き、日常のリズムが整いやすくなります。穏やかさに慣れて当たり前にならないよう、ときどき新鮮な時間を二人で作ってみてください。",
+        "壊": "お相手は、あなたの現状を揺らして変化を促す存在です。刺激が強く、ときには意見がぶつかることもあるでしょう。でもその揺れが、あなたを次の段階へ運んでくれます。言葉を選んで向き合えば、大きく成長できるご縁です。",
+        "危": "お相手は、あなたを少し緊張させる存在です。気を抜けない相手だからこそ、自分の言動を丁寧に見直すきっかけになります。無理に合わせすぎず、適度な距離感を保つと、良い刺激として働きます。",
+        "成": "お相手は、あなたの物事を実らせてくれる存在です。一緒に取り組むと計画が形になりやすく、実務面でも心強い相手でしょう。目標を共有して進むと、この関係の力が一番発揮されます。",
+        "業": "お相手は、どこか運命的な引力を感じる存在です。出会ったときから印象が強く、関わりの中で大切な気づきを得ることが多いでしょう。感情が大きく動く関係なので、自分の軸を保ちながら向き合うことが大切です。",
+        "胎": "お相手は、新しい始まりのきっかけになる存在です。一緒にいると、これからの自分を思い描きやすくなります。急いで形にしようとせず、育てる気持ちで関わると、未来につながるご縁になります。"
+      };
+      var GROUP_SUMMARY = {
+        "栄親": "お二人は「栄親」の関係。宿曜占星術で最も恵まれた組み合わせとされ、互いに運と安らぎを与え合います。素直に頼り、素直に感謝することが、このご縁を長く輝かせます。",
+        "友衰": "お二人は「友衰」の関係。支える側と支えられる側が自然と分かれる、友情や恋愛でよく見られる組み合わせです。役割が固定しすぎないよう、ときどき立場を入れ替える意識が大切です。",
+        "安壊": "お二人は「安壊」の関係。安らぎと変化が同居する、ドラマのある組み合わせです。ぶつかり合いは成長の材料。言葉を選んで向き合えば、深い絆に育ちます。",
+        "危成": "お二人は「危成」の関係。緊張感と達成感がセットになった、仕事でも恋愛でも力を発揮しやすい組み合わせです。適度な距離感と共通の目標が鍵になります。",
+        "命": "お二人は同じ宿同士の「命」の関係。似た者同士で理解し合いやすく、長く続くご縁になりやすい組み合わせです。似ているからこそ、違いも楽しんでください。",
+        "業胎": "お二人は「業胎」の関係。運命的な引力を持つ、宿曜占星術でも特別な組み合わせです。強く惹かれ合う分、自分の軸を保つことが、良い形で続ける秘訣です。"
       };
 
       /* ===== 旧暦テーブル（1929〜2031、検証済み） ===== */
@@ -480,6 +606,76 @@
 
         resultEl.classList.add("show");
         resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      /* ===== タブ切り替え ===== */
+      var tabHonmei = document.getElementById("tab-honmei");
+      var tabAishou = document.getElementById("tab-aishou");
+      var panelHonmei = document.getElementById("panel-honmei");
+      var panelAishou = document.getElementById("panel-aishou");
+      function selectTab(which) {
+        var isAishou = which === "aishou";
+        tabHonmei.setAttribute("aria-selected", String(!isAishou));
+        tabAishou.setAttribute("aria-selected", String(isAishou));
+        panelHonmei.hidden = isAishou;
+        panelAishou.hidden = !isAishou;
+        if (history.replaceState) {
+          history.replaceState(null, "", isAishou ? "#aishou" : location.pathname + location.search);
+        }
+      }
+      tabHonmei.addEventListener("click", function () { selectTab("honmei"); });
+      tabAishou.addEventListener("click", function () { selectTab("aishou"); });
+      if (location.hash === "#aishou") { selectTab("aishou"); }
+
+      /* ===== 相性診断フォーム ===== */
+      var aishouForm = document.getElementById("aishouForm");
+      var aishouError = document.getElementById("aishouError");
+      var aishouResult = document.getElementById("aishouResult");
+      function parseDateInput(id) {
+        var v = document.getElementById(id).value;
+        if (!v) return null;
+        var p = v.split("-");
+        return { y: +p[0], m: +p[1], d: +p[2] };
+      }
+      aishouForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var a = parseDateInput("birthA"), b = parseDateInput("birthB");
+        function fail(msg) {
+          aishouError.textContent = msg;
+          aishouError.classList.add("show");
+          aishouResult.classList.remove("show");
+        }
+        if (!a || !b) { fail("二人の生年月日を入れてください。"); return; }
+        var ia = mansionForDate(a.y, a.m, a.d);
+        var ib = mansionForDate(b.y, b.m, b.d);
+        if (!ia || !ib) { fail("対応範囲（1930〜2030年生まれ）の日付を入れてください。"); return; }
+        aishouError.classList.remove("show");
+        var ma = ia.mansion, mb = ib.mansion;
+
+        document.getElementById("mansionA").textContent = ma + "宿";
+        document.getElementById("readingA").textContent = READING[ma] + "・" + CATEGORY[ma];
+        document.getElementById("personalityA").textContent = PERSONALITY[ma] + "。";
+        document.getElementById("mansionB").textContent = mb + "宿";
+        document.getElementById("readingB").textContent = READING[mb] + "・" + CATEGORY[mb];
+        document.getElementById("personalityB").textContent = PERSONALITY[mb] + "。";
+
+        var ab = relation(ma, mb), ba = relation(mb, ma);
+        document.getElementById("relABName").textContent = "「" + ab.label + "」の関係";
+        document.getElementById("relABText").textContent = RELATION_TEXT[ab.label];
+        document.getElementById("relBAName").textContent = "「" + ba.label + "」の関係";
+        document.getElementById("relBAText").textContent = RELATION_TEXT[ba.label];
+
+        document.getElementById("summaryTitle").textContent = ma + "宿 × " + mb + "宿 ＝ " + ab.group + "の関係";
+        document.getElementById("summaryText").textContent = GROUP_SUMMARY[ab.group];
+
+        var shareText = "宿曜占星術で相性を見たら、" + ma + "宿×" + mb + "宿は「" + ab.group + "」の関係でした🌙\n#星屑暦 #宿曜占星術 #本命宿";
+        var shareUrl = "https://hoshikuzugoyomi.github.io/honmeishuku/#aishou";
+        document.getElementById("shareBtn").href =
+          "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText) +
+          "&url=" + encodeURIComponent(shareUrl);
+
+        aishouResult.classList.add("show");
+        aishouResult.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     </script>
   </body>
